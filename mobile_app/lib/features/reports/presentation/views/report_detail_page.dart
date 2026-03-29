@@ -3,8 +3,8 @@ import 'package:darwin_mobile_app/app/theme/app_spacing.dart';
 import 'package:darwin_mobile_app/features/reports/domain/entities/biomarker_result.dart';
 import 'package:darwin_mobile_app/features/reports/domain/entities/lab_report_detail.dart';
 import 'package:darwin_mobile_app/features/reports/domain/entities/reference_range.dart';
+import 'package:darwin_mobile_app/features/reports/presentation/widgets/reference_range_rail.dart';
 import 'package:darwin_mobile_app/features/reports/presentation/viewmodels/report_detail_viewmodel.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,11 +34,6 @@ class ReportDetailPage extends ConsumerWidget {
             );
           }
 
-          final List<BiomarkerResult> numericResults = report.biomarkerResults
-              .where((BiomarkerResult result) => result.valueNumeric != null)
-              .take(5)
-              .toList(growable: false);
-
           return ListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.lg,
@@ -57,10 +52,11 @@ class ReportDetailPage extends ConsumerWidget {
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: AppSpacing.lg),
-              if (numericResults.isNotEmpty) ...<Widget>[
-                _ReportBarChart(results: numericResults),
-                const SizedBox(height: AppSpacing.lg),
-              ],
+              Text(
+                'Biomarker readings',
+                style: theme.textTheme.titleLarge,
+              ),
+              const SizedBox(height: AppSpacing.sm),
               ...report.biomarkerResults.map(
                 (BiomarkerResult biomarker) => Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -79,112 +75,6 @@ class ReportDetailPage extends ConsumerWidget {
   }
 }
 
-class _ReportBarChart extends StatelessWidget {
-  const _ReportBarChart({
-    required this.results,
-  });
-
-  final List<BiomarkerResult> results;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text('Numeric markers', style: theme.textTheme.titleLarge),
-            const SizedBox(height: AppSpacing.sm),
-            SizedBox(
-              height: 220,
-              child: BarChart(
-                BarChartData(
-                  maxY: results
-                          .map((BiomarkerResult result) => result.valueNumeric!)
-                          .reduce((a, b) => a > b ? a : b) +
-                      5,
-                  borderData: FlBorderData(show: false),
-                  gridData: FlGridData(
-                    drawVerticalLine: false,
-                    getDrawingHorizontalLine: (_) => const FlLine(
-                      color: AppColors.line,
-                      strokeWidth: 1,
-                    ),
-                  ),
-                  titlesData: FlTitlesData(
-                    topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    leftTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 36,
-                        getTitlesWidget: (double value, TitleMeta meta) => Text(
-                            value.toStringAsFixed(0),
-                            style: theme.textTheme.bodySmall),
-                      ),
-                    ),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        getTitlesWidget: (double value, TitleMeta meta) {
-                          final int index = value.round();
-                          if (index < 0 || index >= results.length) {
-                            return const SizedBox.shrink();
-                          }
-
-                          return Padding(
-                            padding: const EdgeInsets.only(top: AppSpacing.xs),
-                            child: Text(
-                              results[index].displayName,
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  barGroups: results.asMap().entries.map((entry) {
-                    final BiomarkerResult result = entry.value;
-                    final Color barColor = _isAbnormal(result.rawStatus)
-                        ? AppColors.clay
-                        : AppColors.accent;
-
-                    return BarChartGroupData(
-                      x: entry.key,
-                      barRods: <BarChartRodData>[
-                        BarChartRodData(
-                          toY: result.valueNumeric!,
-                          color: barColor,
-                          width: 22,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ],
-                    );
-                  }).toList(growable: false),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  bool _isAbnormal(String? status) {
-    final String normalized = (status ?? '').toLowerCase();
-    return normalized.isNotEmpty &&
-        normalized != 'normal' &&
-        normalized != 'in range';
-  }
-}
-
 class _BiomarkerCard extends StatelessWidget {
   const _BiomarkerCard({
     required this.biomarker,
@@ -196,6 +86,9 @@ class _BiomarkerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ReferenceRange? effectiveRange = biomarker.effectiveReferenceRange;
+    final bool showRangeRail = biomarker.valueNumeric != null &&
+        effectiveRange?.lowerBound != null &&
+        effectiveRange?.upperBound != null;
 
     return Card(
       child: Padding(
@@ -244,6 +137,14 @@ class _BiomarkerCard extends StatelessWidget {
                       ' · ${effectiveRange.origin?.name ?? 'unknown'}',
               style: theme.textTheme.bodySmall,
             ),
+            if (showRangeRail) ...<Widget>[
+              const SizedBox(height: AppSpacing.sm),
+              ReferenceRangeRail(
+                value: biomarker.valueNumeric!,
+                lowerBound: effectiveRange!.lowerBound!,
+                upperBound: effectiveRange.upperBound!,
+              ),
+            ],
           ],
         ),
       ),
@@ -258,13 +159,13 @@ class _BiomarkerCard extends StatelessWidget {
     if (normalized.isEmpty) {
       return AppColors.mutedInk;
     }
-    return AppColors.alert;
+    return normalized == 'high' ? AppColors.alert : AppColors.clay;
   }
+}
 
-  String _boundsText(ReferenceRange range) {
-    if (range.lowerBound == null && range.upperBound == null) {
-      return 'Unavailable';
-    }
-    return '${range.lowerBound ?? '-'} - ${range.upperBound ?? '-'}';
+String _boundsText(ReferenceRange range) {
+  if (range.lowerBound == null && range.upperBound == null) {
+    return 'Unavailable';
   }
+  return '${range.lowerBound ?? '-'} - ${range.upperBound ?? '-'}';
 }

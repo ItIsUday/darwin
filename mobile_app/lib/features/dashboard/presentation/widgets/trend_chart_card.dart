@@ -1,6 +1,7 @@
 import 'package:darwin_mobile_app/app/theme/app_colors.dart';
 import 'package:darwin_mobile_app/app/theme/app_spacing.dart';
 import 'package:darwin_mobile_app/features/dashboard/domain/entities/dashboard_snapshot.dart';
+import 'package:darwin_mobile_app/features/dashboard/presentation/widgets/trend_chart_scale.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -25,14 +26,9 @@ class TrendChartCard extends StatelessWidget {
           ),
         )
         .toList(growable: false);
-    final double minY = spots.isEmpty
-        ? 0
-        : spots.map((FlSpot spot) => spot.y).reduce((a, b) => a < b ? a : b) -
-            1;
-    final double maxY = spots.isEmpty
-        ? 10
-        : spots.map((FlSpot spot) => spot.y).reduce((a, b) => a > b ? a : b) +
-            1;
+    final TrendChartScale scale = buildTrendChartScale(
+      spots.map((FlSpot spot) => spot.y).toList(growable: false),
+    );
 
     return Card(
       child: Padding(
@@ -67,14 +63,14 @@ class TrendChartCard extends StatelessWidget {
                 LineChartData(
                   minX: 0,
                   maxX: spots.isEmpty ? 0 : (spots.length - 1).toDouble(),
-                  minY: minY,
-                  maxY: maxY,
+                  minY: scale.minY,
+                  maxY: scale.maxY,
                   backgroundColor: Colors.transparent,
                   borderData: FlBorderData(show: false),
                   gridData: FlGridData(
                     show: true,
                     drawVerticalLine: false,
-                    horizontalInterval: ((maxY - minY) / 4).clamp(1, 999),
+                    horizontalInterval: scale.interval,
                     getDrawingHorizontalLine: (_) => const FlLine(
                       color: AppColors.line,
                       strokeWidth: 1,
@@ -91,9 +87,13 @@ class TrendChartCard extends StatelessWidget {
                       sideTitles: SideTitles(
                         showTitles: true,
                         reservedSize: 42,
+                        interval: scale.interval,
                         getTitlesWidget: (double value, TitleMeta meta) {
                           return Text(
-                            value.toStringAsFixed(0),
+                            formatTrendAxisLabel(
+                              value,
+                              interval: scale.interval,
+                            ),
                             style: theme.textTheme.bodySmall,
                           );
                         },
