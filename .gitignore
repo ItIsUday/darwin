@@ -1,0 +1,28 @@
+.DS_Store
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+coverage/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+*.egg-info/
+
+# IDEs
+.idea/
+.vscode/
+
+# Local report fixtures
+*.pdf
+!mobile_app/assets/mock/sample_reports/
+!python_service/tests/fixtures/sample_reports/
+!python_service/sample_data/reports/
