@@ -1,3 +1,5 @@
+import 'package:darwin_mobile_app/app/home_shell.dart';
+import 'package:darwin_mobile_app/app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class DarwinApp extends StatelessWidget {
@@ -7,15 +9,9 @@ class DarwinApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Darwin',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F766E)),
-        useMaterial3: true,
-      ),
-      home: const Scaffold(
-        body: Center(
-          child: Text('Darwin Phase 3 Bootstrap'),
-        ),
-      ),
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.build(),
+      home: const DarwinHomeShell(),
     );
   }
 }

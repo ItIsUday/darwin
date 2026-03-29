@@ -1,4 +1,5 @@
 import 'package:darwin_mobile_app/app/providers/app_providers.dart';
+import 'package:darwin_mobile_app/features/dashboard/presentation/viewmodels/dashboard_viewmodel.dart';
 import 'package:darwin_mobile_app/features/reports/domain/entities/imported_lab_report_draft.dart';
 import 'package:darwin_mobile_app/features/reports/presentation/viewmodels/report_detail_viewmodel.dart';
 import 'package:darwin_mobile_app/features/reports/presentation/viewmodels/report_history_viewmodel.dart';
@@ -55,6 +56,7 @@ class ReportImportViewModel extends Notifier<ReportImportState> {
     try {
       final int reportId =
           await ref.read(reportsRepositoryProvider).saveImportedReport(draft);
+      ref.invalidate(dashboardViewModelProvider);
       ref.invalidate(reportHistoryViewModelProvider);
       ref.invalidate(reportDetailViewModelProvider(reportId));
       state = state.copyWith(
