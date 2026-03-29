@@ -14,6 +14,8 @@ class ReferenceRangeResponse(BaseModel):
 
     raw_text: Optional[str] = None
     source: str
+    lower_bound: Optional[float] = None
+    upper_bound: Optional[float] = None
 
 
 class BiomarkerResultResponse(BaseModel):
@@ -21,7 +23,9 @@ class BiomarkerResultResponse(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
+    key: str
     name: str
     value: Optional[str] = None
     unit: Optional[str] = None
+    status: Optional[str] = None
     reference_range: ReferenceRangeResponse
