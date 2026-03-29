@@ -48,7 +48,8 @@ void main() {
     expect(resolved.effectiveRange, reportRange);
   });
 
-  test('falls back to standard ranges when report-specific data is unusable', () {
+  test('falls back to standard ranges when report-specific data is unusable',
+      () {
     final ReferenceRangeRecord standardRange = buildRange(
       source: ReferenceRangeSource.standard,
       lowerBound: 13.0,

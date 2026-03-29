@@ -97,8 +97,10 @@ BiomarkerResultRecord biomarkerResultRecordFromMap(Map<String, Object?> map) {
     valueText: map[BiomarkerResultsTable.valueText] as String?,
     unit: map[BiomarkerResultsTable.unit] as String?,
     rawStatus: map[BiomarkerResultsTable.rawStatus] as String?,
-    standardReferenceRangeId: map[BiomarkerResultsTable.standardReferenceRangeId] as int?,
-    reportReferenceRangeId: map[BiomarkerResultsTable.reportReferenceRangeId] as int?,
+    standardReferenceRangeId:
+        map[BiomarkerResultsTable.standardReferenceRangeId] as int?,
+    reportReferenceRangeId:
+        map[BiomarkerResultsTable.reportReferenceRangeId] as int?,
     createdAt: DateTime.parse(map[BiomarkerResultsTable.createdAt]! as String),
     updatedAt: DateTime.parse(map[BiomarkerResultsTable.updatedAt]! as String),
   );

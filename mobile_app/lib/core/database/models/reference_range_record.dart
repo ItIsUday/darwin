@@ -48,15 +48,19 @@ class ReferenceRangeRecord {
   }) {
     return ReferenceRangeRecord(
       id: id ?? this.id,
-      reportId: identical(reportId, _sentinel) ? this.reportId : reportId as int?,
+      reportId:
+          identical(reportId, _sentinel) ? this.reportId : reportId as int?,
       biomarkerKey: biomarkerKey ?? this.biomarkerKey,
       displayName: displayName ?? this.displayName,
       unit: identical(unit, _sentinel) ? this.unit : unit as String?,
-      rawText: identical(rawText, _sentinel) ? this.rawText : rawText as String?,
-      lowerBound:
-          identical(lowerBound, _sentinel) ? this.lowerBound : lowerBound as double?,
-      upperBound:
-          identical(upperBound, _sentinel) ? this.upperBound : upperBound as double?,
+      rawText:
+          identical(rawText, _sentinel) ? this.rawText : rawText as String?,
+      lowerBound: identical(lowerBound, _sentinel)
+          ? this.lowerBound
+          : lowerBound as double?,
+      upperBound: identical(upperBound, _sentinel)
+          ? this.upperBound
+          : upperBound as double?,
       source: source ?? this.source,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,

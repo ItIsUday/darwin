@@ -46,11 +46,16 @@ class BiomarkerResultRecord {
       reportId: reportId ?? this.reportId,
       biomarkerKey: biomarkerKey ?? this.biomarkerKey,
       displayName: displayName ?? this.displayName,
-      valueNumeric:
-          identical(valueNumeric, _sentinel) ? this.valueNumeric : valueNumeric as double?,
-      valueText: identical(valueText, _sentinel) ? this.valueText : valueText as String?,
+      valueNumeric: identical(valueNumeric, _sentinel)
+          ? this.valueNumeric
+          : valueNumeric as double?,
+      valueText: identical(valueText, _sentinel)
+          ? this.valueText
+          : valueText as String?,
       unit: identical(unit, _sentinel) ? this.unit : unit as String?,
-      rawStatus: identical(rawStatus, _sentinel) ? this.rawStatus : rawStatus as String?,
+      rawStatus: identical(rawStatus, _sentinel)
+          ? this.rawStatus
+          : rawStatus as String?,
       standardReferenceRangeId: identical(standardReferenceRangeId, _sentinel)
           ? this.standardReferenceRangeId
           : standardReferenceRangeId as int?,

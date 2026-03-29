@@ -153,7 +153,8 @@ class ReportsLocalDataSource {
     );
   }
 
-  Future<int> createBiomarkerResult(BiomarkerResultRecord biomarkerResult) async {
+  Future<int> createBiomarkerResult(
+      BiomarkerResultRecord biomarkerResult) async {
     final Database database = await _appDatabase.database;
     return database.insert(
       BiomarkerResultsTable.tableName,
@@ -161,7 +162,8 @@ class ReportsLocalDataSource {
     );
   }
 
-  Future<BiomarkerResultRecord?> fetchBiomarkerResultById(int biomarkerResultId) async {
+  Future<BiomarkerResultRecord?> fetchBiomarkerResultById(
+      int biomarkerResultId) async {
     final Database database = await _appDatabase.database;
     final List<Map<String, Object?>> rows = await database.query(
       BiomarkerResultsTable.tableName,
@@ -177,7 +179,8 @@ class ReportsLocalDataSource {
     return biomarkerResultRecordFromMap(rows.single);
   }
 
-  Future<List<BiomarkerResultWithReferenceContext>> fetchBiomarkerResultsForReport(
+  Future<List<BiomarkerResultWithReferenceContext>>
+      fetchBiomarkerResultsForReport(
     int reportId,
   ) async {
     final Database database = await _appDatabase.database;
@@ -197,9 +200,10 @@ class ReportsLocalDataSource {
           result.standardReferenceRangeId == null
               ? null
               : await fetchReferenceRangeById(result.standardReferenceRangeId!);
-      final ReferenceRangeRecord? reportRange = result.reportReferenceRangeId == null
-          ? null
-          : await fetchReferenceRangeById(result.reportReferenceRangeId!);
+      final ReferenceRangeRecord? reportRange =
+          result.reportReferenceRangeId == null
+              ? null
+              : await fetchReferenceRangeById(result.reportReferenceRangeId!);
       final ResolvedReferenceRange resolved = _referenceRangeResolver.resolve(
         reportSpecificRange: reportRange,
         standardRange: standardRange,
@@ -219,7 +223,8 @@ class ReportsLocalDataSource {
     return results;
   }
 
-  Future<void> updateBiomarkerResult(BiomarkerResultRecord biomarkerResult) async {
+  Future<void> updateBiomarkerResult(
+      BiomarkerResultRecord biomarkerResult) async {
     if (biomarkerResult.id == null) {
       throw ArgumentError('Biomarker result id is required for updates.');
     }

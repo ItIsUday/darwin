@@ -65,7 +65,8 @@ void main() {
   test('creates, reads, updates, and deletes a report record', () async {
     final int reportId = await dataSource.createReport(buildReport());
 
-    final LabReportRecord? storedReport = await dataSource.fetchReportById(reportId);
+    final LabReportRecord? storedReport =
+        await dataSource.fetchReportById(reportId);
     expect(storedReport, isNotNull);
     expect(storedReport!.labName, 'Darwin Diagnostics');
 
@@ -76,14 +77,16 @@ void main() {
       ),
     );
 
-    final LabReportRecord? updatedReport = await dataSource.fetchReportById(reportId);
+    final LabReportRecord? updatedReport =
+        await dataSource.fetchReportById(reportId);
     expect(updatedReport!.labName, 'Darwin Labs');
 
     await dataSource.deleteReport(reportId);
     expect(await dataSource.fetchReportById(reportId), isNull);
   });
 
-  test('prefers a report-specific reference range over the standard range', () async {
+  test('prefers a report-specific reference range over the standard range',
+      () async {
     final int reportId = await dataSource.createReport(buildReport());
     final int standardRangeId = await dataSource.createReferenceRange(
       buildRange(
@@ -126,7 +129,8 @@ void main() {
     expect(results.single.effectiveReferenceRange?.rawText, '12.4 - 16.2');
   });
 
-  test('falls back to the standard range when no report-specific range exists', () async {
+  test('falls back to the standard range when no report-specific range exists',
+      () async {
     final int reportId = await dataSource.createReport(buildReport());
     final int standardRangeId = await dataSource.createReferenceRange(
       buildRange(
@@ -154,12 +158,15 @@ void main() {
     final results = await dataSource.fetchBiomarkerResultsForReport(reportId);
 
     expect(results, hasLength(1));
-    expect(results.single.effectiveReferenceRangeSource, ReferenceRangeSource.standard);
+    expect(results.single.effectiveReferenceRangeSource,
+        ReferenceRangeSource.standard);
     expect(results.single.effectiveReferenceRange?.lowerBound, 13.0);
     expect(results.single.effectiveReferenceRange?.upperBound, 17.0);
   });
 
-  test('deleting a report cascades its linked biomarker results and report ranges', () async {
+  test(
+      'deleting a report cascades its linked biomarker results and report ranges',
+      () async {
     final int reportId = await dataSource.createReport(buildReport());
     final int reportRangeId = await dataSource.createReferenceRange(
       buildRange(
@@ -185,7 +192,8 @@ void main() {
 
     await dataSource.deleteReport(reportId);
 
-    expect(await dataSource.fetchBiomarkerResultById(biomarkerResultId), isNull);
+    expect(
+        await dataSource.fetchBiomarkerResultById(biomarkerResultId), isNull);
     expect(await dataSource.fetchReferenceRangeById(reportRangeId), isNull);
   });
 }

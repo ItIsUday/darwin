@@ -29,7 +29,8 @@ class LabReportRecord {
     return LabReportRecord(
       id: id ?? this.id,
       reportUuid: reportUuid ?? this.reportUuid,
-      labName: identical(labName, _sentinel) ? this.labName : labName as String?,
+      labName:
+          identical(labName, _sentinel) ? this.labName : labName as String?,
       reportDate: reportDate ?? this.reportDate,
       sourceFilePath: identical(sourceFilePath, _sentinel)
           ? this.sourceFilePath
