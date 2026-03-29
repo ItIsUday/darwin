@@ -21,15 +21,19 @@ class ReferenceRange:
 
     raw_text: Optional[str]
     source: str
+    lower_bound: Optional[float] = None
+    upper_bound: Optional[float] = None
 
 
 @dataclass(frozen=True)
 class BiomarkerResult:
     """A single biomarker row extracted from a report."""
 
+    key: str
     name: str
     value: Optional[str]
     unit: Optional[str]
+    status: Optional[str]
     reference_range: ReferenceRange
 
 

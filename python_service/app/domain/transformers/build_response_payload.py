@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-from app.domain.models.lab_report import LabReport, UploadMetadata
+from collections.abc import Iterable
+
+from app.domain.models.lab_report import BiomarkerResult, LabReport, UploadMetadata
 from app.schemas.biomarker import BiomarkerResultResponse, ReferenceRangeResponse
 from app.schemas.extraction_request import UploadMetadataResponse
 from app.schemas.extraction_response import ExtractionResponse, ReportMetadataResponse
 
-PARSER_VERSION = "phase-2-placeholder"
+PARSER_VERSION = "phase-5-mlx-pipeline"
 
 
 def build_placeholder_report(upload: UploadMetadata) -> LabReport:
@@ -25,16 +27,42 @@ def build_placeholder_report(upload: UploadMetadata) -> LabReport:
     )
 
 
+def build_lab_report(
+    *,
+    report_id: str,
+    upload: UploadMetadata,
+    biomarkers: Iterable[BiomarkerResult],
+    processing_status: str,
+    parser_version: str = PARSER_VERSION,
+) -> LabReport:
+    """Create a stable immutable report from extracted biomarkers."""
+    return LabReport(
+        report_id=report_id,
+        parser_version=parser_version,
+        processing_status=processing_status,
+        upload=UploadMetadata(
+            filename=upload.filename,
+            content_type=upload.content_type,
+            size_bytes=upload.size_bytes,
+        ),
+        biomarkers=tuple(biomarkers),
+    )
+
+
 def build_extraction_response(report: LabReport) -> ExtractionResponse:
     """Convert immutable domain data into the typed API response model."""
     biomarkers = [
         BiomarkerResultResponse(
+            key=biomarker.key,
             name=biomarker.name,
             value=biomarker.value,
             unit=biomarker.unit,
+            status=biomarker.status,
             reference_range=ReferenceRangeResponse(
                 raw_text=biomarker.reference_range.raw_text,
                 source=biomarker.reference_range.source,
+                lower_bound=biomarker.reference_range.lower_bound,
+                upper_bound=biomarker.reference_range.upper_bound,
             ),
         )
         for biomarker in report.biomarkers

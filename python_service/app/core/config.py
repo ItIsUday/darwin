@@ -15,6 +15,8 @@ class Settings:
     app_version: str
     api_v1_prefix: str
     environment: str
+    extraction_backend: str
+    mlx_model_id: str
 
 
 @lru_cache(maxsize=1)
@@ -25,4 +27,9 @@ def get_settings() -> Settings:
         app_version=os.getenv("DARWIN_APP_VERSION", "0.1.0"),
         api_v1_prefix=os.getenv("DARWIN_API_V1_PREFIX", "/api/v1"),
         environment=os.getenv("DARWIN_ENVIRONMENT", "development"),
+        extraction_backend=os.getenv("DARWIN_EXTRACTION_BACKEND", "heuristic"),
+        mlx_model_id=os.getenv(
+            "DARWIN_MLX_MODEL_ID",
+            "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        ),
     )
