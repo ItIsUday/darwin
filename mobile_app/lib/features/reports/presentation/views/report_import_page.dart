@@ -19,6 +19,20 @@ class ReportImportPage extends ConsumerWidget {
     final ReportImportState importState =
         ref.watch(reportImportViewModelProvider);
 
+    Future<void> importPdfReport() async {
+      final int? reportId = await ref
+          .read(reportImportViewModelProvider.notifier)
+          .importPdfReport();
+      if (!context.mounted || reportId == null) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('PDF report imported locally.')),
+      );
+      onOpenReport(reportId);
+    }
+
     Future<void> importSingleDemoReport() async {
       final int? reportId = await ref
           .read(reportImportViewModelProvider.notifier)
@@ -67,10 +81,20 @@ class ReportImportPage extends ConsumerWidget {
           Text('Import', style: theme.textTheme.headlineMedium),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'The Flutter client is ready for local PDF workflows. For this MVP branch, you can load realistic demo reports to exercise the full local stack and chart screens.',
+            'Import a local PDF through the Python extraction service, or load demo data to exercise the dashboard and report flows without a live parser.',
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: AppSpacing.lg),
+          _ImportOptionCard(
+            icon: Icons.picture_as_pdf_rounded,
+            title: 'Import PDF report',
+            description:
+                'Choose a local PDF, send it to the Darwin FastAPI service, then persist the extracted biomarkers into SQLite.',
+            buttonLabel: 'Choose PDF report',
+            isBusy: importState.isSaving,
+            onPressed: importPdfReport,
+          ),
+          const SizedBox(height: AppSpacing.md),
           _ImportOptionCard(
             icon: Icons.note_add_outlined,
             title: 'Load one demo report',

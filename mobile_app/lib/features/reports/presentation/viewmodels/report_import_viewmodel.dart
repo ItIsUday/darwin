@@ -75,6 +75,46 @@ class ReportImportViewModel extends Notifier<ReportImportState> {
     }
   }
 
+  Future<int?> importPdfReport() async {
+    state = state.copyWith(
+      isSaving: true,
+      savedReportId: null,
+      errorMessage: null,
+    );
+
+    try {
+      final selectedFile = await ref.read(reportPdfPickerProvider).pickPdf();
+      if (selectedFile == null) {
+        state = state.copyWith(
+          isSaving: false,
+          savedReportId: null,
+          errorMessage: null,
+        );
+        return null;
+      }
+
+      final int reportId = await ref
+          .read(reportsRepositoryProvider)
+          .importPdfReport(selectedFile);
+      ref.invalidate(dashboardViewModelProvider);
+      ref.invalidate(reportHistoryViewModelProvider);
+      ref.invalidate(reportDetailViewModelProvider(reportId));
+      state = state.copyWith(
+        isSaving: false,
+        savedReportId: reportId,
+        errorMessage: null,
+      );
+      return reportId;
+    } catch (error) {
+      state = state.copyWith(
+        isSaving: false,
+        savedReportId: null,
+        errorMessage: error.toString(),
+      );
+      return null;
+    }
+  }
+
   void reset() {
     state = const ReportImportState(isSaving: false);
   }

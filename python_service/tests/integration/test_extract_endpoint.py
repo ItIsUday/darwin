@@ -38,3 +38,34 @@ def test_extract_endpoint_rejects_non_pdf_uploads(client: TestClient) -> None:
 
     assert response.status_code == 400
     assert "PDF" in response.json()["detail"]
+
+
+def test_extract_endpoint_accepts_octet_stream_when_pdf_bytes_are_valid(
+    client: TestClient,
+) -> None:
+    response = client.post(
+        "/api/v1/extraction/parse-report",
+        files={
+            "file": (
+                "report.pdf",
+                b"%PDF-1.7\nHemoglobin | 12.8 | g/dL | 12.4 - 16.2 | low\n",
+                "application/octet-stream",
+            ),
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["report"]["upload"]["content_type"] == "application/octet-stream"
+
+
+def test_extract_endpoint_accepts_localhost_cors_preflight(client: TestClient) -> None:
+    response = client.options(
+        "/api/v1/extraction/parse-report",
+        headers={
+            "Origin": "http://localhost:6123",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:6123"

@@ -6,22 +6,28 @@ import 'package:darwin_mobile_app/core/database/models/reference_range_record.da
 import 'package:darwin_mobile_app/core/database/models/reference_range_source.dart';
 import 'package:darwin_mobile_app/core/services/standard_reference_range_lookup.dart';
 import 'package:darwin_mobile_app/features/reports/data/datasources/reports_local_datasource.dart';
+import 'package:darwin_mobile_app/features/reports/data/datasources/reports_remote_datasource.dart';
+import 'package:darwin_mobile_app/features/reports/data/mappers/extraction_response_mapper.dart';
 import 'package:darwin_mobile_app/features/reports/domain/entities/biomarker_result.dart';
 import 'package:darwin_mobile_app/features/reports/domain/entities/imported_lab_report_draft.dart';
 import 'package:darwin_mobile_app/features/reports/domain/entities/lab_report_detail.dart';
 import 'package:darwin_mobile_app/features/reports/domain/entities/lab_report_summary.dart';
 import 'package:darwin_mobile_app/features/reports/domain/entities/reference_range.dart';
+import 'package:darwin_mobile_app/features/reports/domain/entities/selected_pdf_file.dart';
 import 'package:darwin_mobile_app/features/reports/domain/repositories/reports_repository.dart';
 
 class ReportsRepositoryImpl implements ReportsRepository {
   ReportsRepositoryImpl({
     required ReportsLocalDataSource localDataSource,
+    required ReportsRemoteDataSource remoteDataSource,
     StandardReferenceRangeLookup? standardReferenceRangeLookup,
   })  : _localDataSource = localDataSource,
+        _remoteDataSource = remoteDataSource,
         _standardReferenceRangeLookup = standardReferenceRangeLookup ??
             const StandardReferenceRangeLookup();
 
   final ReportsLocalDataSource _localDataSource;
+  final ReportsRemoteDataSource _remoteDataSource;
   final StandardReferenceRangeLookup _standardReferenceRangeLookup;
 
   @override
@@ -66,6 +72,18 @@ class ReportsRepositoryImpl implements ReportsRepository {
     }
 
     return reportId;
+  }
+
+  @override
+  Future<int> importPdfReport(SelectedPdfFile file) async {
+    final extractionResponse = await _remoteDataSource.parsePdfReport(file);
+    final ImportedLabReportDraft draft =
+        mapExtractionResponseToImportedLabReportDraft(
+      response: extractionResponse,
+      selectedFile: file,
+      importedAt: DateTime.now().toUtc(),
+    );
+    return saveImportedReport(draft);
   }
 
   @override

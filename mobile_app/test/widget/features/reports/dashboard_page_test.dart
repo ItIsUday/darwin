@@ -5,6 +5,7 @@ import 'package:darwin_mobile_app/features/reports/domain/entities/imported_lab_
 import 'package:darwin_mobile_app/features/reports/domain/entities/lab_report_detail.dart';
 import 'package:darwin_mobile_app/features/reports/domain/entities/lab_report_summary.dart';
 import 'package:darwin_mobile_app/features/reports/domain/repositories/reports_repository.dart';
+import 'package:darwin_mobile_app/features/reports/domain/entities/selected_pdf_file.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,6 +32,11 @@ class FakeReportsRepository implements ReportsRepository {
 
   @override
   Future<int> saveImportedReport(ImportedLabReportDraft draft) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<int> importPdfReport(SelectedPdfFile file) {
     throw UnimplementedError();
   }
 }

@@ -22,54 +22,56 @@ class ReportDetailPage extends ConsumerWidget {
     final AsyncValue<LabReportDetail?> detail =
         ref.watch(reportDetailViewModelProvider(reportId));
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Report detail'),
-      ),
-      body: detail.when(
-        data: (LabReportDetail? report) {
-          if (report == null) {
-            return const Center(
-              child: Text('This report is no longer available.'),
-            );
-          }
+    return SelectionArea(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Report detail'),
+        ),
+        body: detail.when(
+          data: (LabReportDetail? report) {
+            if (report == null) {
+              return const Center(
+                child: Text('This report is no longer available.'),
+              );
+            }
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.xxl,
-            ),
-            children: <Widget>[
-              Text(
-                report.labName ?? report.reportUuid,
-                style: theme.textTheme.headlineMedium,
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.xxl,
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '${report.reportDate.year}-${report.reportDate.month.toString().padLeft(2, '0')}-${report.reportDate.day.toString().padLeft(2, '0')} · ${report.biomarkerCount} biomarkers',
-                style: theme.textTheme.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                'Biomarker readings',
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              ...report.biomarkerResults.map(
-                (BiomarkerResult biomarker) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: _BiomarkerCard(biomarker: biomarker),
+              children: <Widget>[
+                Text(
+                  report.labName ?? report.reportUuid,
+                  style: theme.textTheme.headlineMedium,
                 ),
-              ),
-            ],
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (Object error, StackTrace stackTrace) {
-          return Center(child: Text(error.toString()));
-        },
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '${report.reportDate.year}-${report.reportDate.month.toString().padLeft(2, '0')}-${report.reportDate.day.toString().padLeft(2, '0')} · ${report.biomarkerCount} biomarkers',
+                  style: theme.textTheme.bodyMedium,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  'Biomarker readings',
+                  style: theme.textTheme.titleLarge,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                ...report.biomarkerResults.map(
+                  (BiomarkerResult biomarker) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: _BiomarkerCard(biomarker: biomarker),
+                  ),
+                ),
+              ],
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (Object error, StackTrace stackTrace) {
+            return Center(child: Text(error.toString()));
+          },
+        ),
       ),
     );
   }

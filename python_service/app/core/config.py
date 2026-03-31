@@ -17,6 +17,7 @@ class Settings:
     environment: str
     extraction_backend: str
     mlx_model_id: str
+    cors_allow_origin_regex: str
 
 
 @lru_cache(maxsize=1)
@@ -31,5 +32,9 @@ def get_settings() -> Settings:
         mlx_model_id=os.getenv(
             "DARWIN_MLX_MODEL_ID",
             "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        ),
+        cors_allow_origin_regex=os.getenv(
+            "DARWIN_CORS_ALLOW_ORIGIN_REGEX",
+            r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
         ),
     )

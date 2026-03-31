@@ -32,6 +32,7 @@ def test_create_extraction_response_returns_typed_payload() -> None:
                 environment="test",
                 extraction_backend="heuristic",
                 mlx_model_id="unused",
+                cors_allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
             ),
         ),
     )

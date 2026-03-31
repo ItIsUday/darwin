@@ -1,17 +1,37 @@
 import 'package:darwin_mobile_app/core/database/app_database.dart';
 import 'package:darwin_mobile_app/core/services/standard_reference_range_lookup.dart';
 import 'package:darwin_mobile_app/features/reports/data/datasources/reports_local_datasource.dart';
+import 'package:darwin_mobile_app/features/reports/data/datasources/reports_remote_datasource.dart';
+import 'package:darwin_mobile_app/features/reports/data/models/extraction_response_model.dart';
 import 'package:darwin_mobile_app/features/reports/data/repositories/reports_repository_impl.dart';
 import 'package:darwin_mobile_app/features/reports/domain/entities/imported_lab_report_draft.dart';
 import 'package:darwin_mobile_app/features/reports/domain/entities/reference_range.dart';
+import 'package:darwin_mobile_app/features/reports/domain/entities/selected_pdf_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'dart:typed_data';
+
+class FakeReportsRemoteDataSource extends ReportsRemoteDataSource {
+  FakeReportsRemoteDataSource({
+    this.nextResponse,
+  }) : super(baseUrl: 'http://127.0.0.1:8000/api/v1');
+
+  ExtractionResponseModel? nextResponse;
+  SelectedPdfFile? lastParsedFile;
+
+  @override
+  Future<ExtractionResponseModel> parsePdfReport(SelectedPdfFile file) async {
+    lastParsedFile = file;
+    return nextResponse!;
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late AppDatabase appDatabase;
   late ReportsRepositoryImpl repository;
+  late FakeReportsRemoteDataSource remoteDataSource;
 
   setUpAll(() {
     sqfliteFfiInit();
@@ -22,8 +42,10 @@ void main() {
       databaseFactory: databaseFactoryFfi,
       databasePath: inMemoryDatabasePath,
     );
+    remoteDataSource = FakeReportsRemoteDataSource();
     repository = ReportsRepositoryImpl(
       localDataSource: ReportsLocalDataSource(appDatabase: appDatabase),
+      remoteDataSource: remoteDataSource,
       standardReferenceRangeLookup: const StandardReferenceRangeLookup(),
     );
   });
@@ -155,5 +177,59 @@ void main() {
     expect(history.first.reportUuid, 'report-newer');
     expect(history.first.biomarkerCount, 2);
     expect(history.last.reportUuid, 'report-older');
+  });
+
+  test('imports a parsed PDF response and persists report-specific ranges',
+      () async {
+    remoteDataSource.nextResponse = const ExtractionResponseModel(
+      report: ExtractionReportModel(
+        reportId: 'report::api-1',
+        parserVersion: 'phase-5',
+        processingStatus: 'parsed_with_heuristic',
+        upload: UploadMetadataModel(
+          filename: 'northline.pdf',
+          contentType: 'application/pdf',
+          sizeBytes: 3,
+        ),
+      ),
+      biomarkers: <ExtractedBiomarkerModel>[
+        ExtractedBiomarkerModel(
+          key: 'hemoglobin',
+          name: 'Hemoglobin',
+          value: '12.8',
+          unit: 'g/dL',
+          status: 'low',
+          referenceRange: ExtractedReferenceRangeModel(
+            rawText: '12.4 - 16.2',
+            source: 'report',
+            lowerBound: 12.4,
+            upperBound: 16.2,
+          ),
+        ),
+      ],
+    );
+
+    final int reportId = await repository.importPdfReport(
+      SelectedPdfFile(
+        filename: 'northline.pdf',
+        bytes: Uint8List.fromList(const <int>[1, 2, 3]),
+        path: '/tmp/northline.pdf',
+      ),
+    );
+
+    final detail = await repository.fetchReportDetail(reportId);
+
+    expect(remoteDataSource.lastParsedFile?.filename, 'northline.pdf');
+    expect(detail, isNotNull);
+    expect(detail!.reportUuid, 'report::api-1');
+    expect(detail.labName, 'Northline');
+    expect(
+      detail.biomarkerResults.single.effectiveReferenceRange?.origin,
+      ReferenceRangeOrigin.reportSpecific,
+    );
+    expect(
+      detail.biomarkerResults.single.effectiveReferenceRange?.lowerBound,
+      12.4,
+    );
   });
 }

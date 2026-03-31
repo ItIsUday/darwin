@@ -12,6 +12,11 @@ ALLOWED_PDF_CONTENT_TYPES = {
     "application/x-pdf",
 }
 
+GENERIC_BINARY_CONTENT_TYPES = {
+    "",
+    "application/octet-stream",
+}
+
 
 async def read_validated_pdf_upload(upload_file: UploadFile) -> tuple[UploadMetadata, bytes]:
     """Read the upload once, validate it, and return immutable metadata plus bytes."""
@@ -24,11 +29,13 @@ async def read_validated_pdf_upload(upload_file: UploadFile) -> tuple[UploadMeta
     if not filename.lower().endswith(".pdf"):
         raise InvalidPdfUploadError("Uploaded file must be a PDF and use a .pdf filename.")
 
-    if content_type not in ALLOWED_PDF_CONTENT_TYPES:
-        raise InvalidPdfUploadError("Uploaded file must declare a PDF content type.")
-
     if not file_bytes.startswith(b"%PDF"):
         raise InvalidPdfUploadError("Uploaded file does not appear to be a valid PDF binary.")
+
+    if not _is_acceptable_pdf_content_type(content_type):
+        raise InvalidPdfUploadError(
+            "Uploaded file must use a PDF or generic binary content type when sending PDF bytes."
+        )
 
     return (
         UploadMetadata(
@@ -44,3 +51,11 @@ async def validate_pdf_upload(upload_file: UploadFile) -> UploadMetadata:
     """Read and validate an upload when only metadata is needed."""
     metadata, _ = await read_validated_pdf_upload(upload_file)
     return metadata
+
+
+def _is_acceptable_pdf_content_type(content_type: str) -> bool:
+    normalized_content_type = content_type.strip().lower()
+    return (
+        normalized_content_type in ALLOWED_PDF_CONTENT_TYPES
+        or normalized_content_type in GENERIC_BINARY_CONTENT_TYPES
+    )
