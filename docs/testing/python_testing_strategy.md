@@ -12,3 +12,18 @@ The Python service uses `pytest`.
 ## TDD Rule
 
 Every new feature must include robust pytest coverage in the same branch, with regressions fixed before moving forward.
+
+## Current Commands
+
+```bash
+cd /Users/uarsiker/Projects/darwin/python_service
+uv run ruff check .
+uv run pytest
+```
+
+## Current Focus Areas
+
+- upload validation and endpoint behavior
+- heuristic parser regressions for multi-line report rows
+- pure reference range parsing and payload shaping
+- backend compatibility with Flutter web uploads

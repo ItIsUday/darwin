@@ -12,3 +12,17 @@ The Flutter client uses `flutter_test` and `mockito`.
 ## TDD Rule
 
 New logic should land with unit or widget tests in the same feature branch before the branch is considered complete.
+
+## Current Command
+
+```bash
+cd /Users/uarsiker/Projects/darwin/mobile_app
+flutter test
+```
+
+## Current Focus Areas
+
+- repository import flow from API response to SQLite
+- dashboard aggregation and chart scaling
+- report detail rendering and range rails
+- PDF selection and import state transitions

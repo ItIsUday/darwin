@@ -12,3 +12,10 @@ Reference range resolution follows a strict source-priority rule:
 - The standard table is a safety fallback, not the primary truth source
 
 This behavior must receive dedicated test coverage in both repository/service logic and ViewModel-level workflows.
+
+## Current Implementation Split
+
+- Flutter resolves final display/storage preference through:
+  - [reference_range_resolver.dart](/Users/uarsiker/Projects/darwin/mobile_app/lib/core/services/reference_range_resolver.dart)
+  - [standard_reference_range_lookup.dart](/Users/uarsiker/Projects/darwin/mobile_app/lib/core/services/standard_reference_range_lookup.dart)
+- Python only extracts and returns the report-provided ranges; it does not apply the Flutter fallback lookup
